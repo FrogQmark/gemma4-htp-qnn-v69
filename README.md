@@ -1,10 +1,10 @@
 # Gemma 4 E2B MTP on Qualcomm Hexagon HTP V69 (QNN 2.32)
 
-Independent, open-source export, quantization, and on-device runtime for **Gemma 4 E2B** on **Qualcomm Hexagon HTP V69** (2 MB VTCM, e.g. Snapdragon 7 Gen 1 / `SM7450`) using **QNN 2.32**, `AR=4` Multi-Token Prediction (MTP) speculative decoding with `TopK(k=2)` margin gating (`--mtp 3 --mtp-margin 1.0`), and regional vocabulary pruning.
+Independent, open-source export, quantization, and on-device runtime for **Gemma 4 E2B** on **Qualcomm Hexagon HTP V69** (compatible with all V69 SoCs—e.g. Snapdragon 7 Gen 1 / `SM7450` with 2 MB VTCM, or Snapdragon 8 Gen 1 / `SM8450` & 8+ Gen 1 / `SM8475` with 8 MB VTCM) using **QNN 2.32**, `AR=4` Multi-Token Prediction (MTP) speculative decoding with `TopK(k=2)` margin gating (`--mtp 3 --mtp-margin 1.0`), and regional vocabulary pruning.
 
 Designed as a clean, standalone on-device LLM backend (capable of backing custom Android ROM on-device AI services—such as replacing proprietary OEM language-model backends—without shipping any proprietary OEM binaries or code).
 
-> **Distribution Note:** Pre-compiled QNN context binaries (`shard*.bin`, `mtp*.bin`) and packed CPU assets (`embed_int8.bin`, `ple_int8.bin`, `ple_cpu.bin`, `g4_tok.bin`, `final_norm.bin`, `vocab_map_*.bin`) are ~1.15–1.3 GB per pack and are distributed via **GitHub Releases**, not tracked in git.
+> **Distribution & SoC Note:** Pre-compiled QNN context binaries (`shard*.bin`, `mtp*.bin`) and packed CPU assets (`embed_int8.bin`, `ple_int8.bin`, `ple_cpu.bin`, `g4_tok.bin`, `final_norm.bin`, `vocab_map_*.bin`) are ~1.15–1.3 GB per pack and are distributed via **GitHub Releases**, not tracked in git. Prebuilt binaries in Releases are compiled with `vtcm_mb: 2` specifically for `SM7450` (and will also run on any higher-tier V69 SoC); to unlock 8 MB VTCM on flagship V69 chips (e.g. Snapdragon 8 Gen 1), recompile with `-VtcmMb 8` in `src/compile_gemma4_640.ps1` (or set `"vtcm_mb": 8` in `src/htp_ext_g4_*.json`).
 
 ## Regional Packs (`ctx=640`, `--mtp 3 --mtp-margin 1.0`)
 

@@ -1,5 +1,6 @@
 param(
-    [string]$Shards = "1a,1b,2,3,4"
+    [string]$Shards = "1a,1b,2,3,4",
+    [int]$VtcmMb = 2
 )
 $ShardList = @($Shards -split ',' | ForEach-Object { $_.Trim() })
 
@@ -15,6 +16,14 @@ $CBG = "$QROOT\bin\x86_64-windows-msvc\qnn-context-binary-generator.exe"
 $W = "E:\moto_temp\qnn_tmp\g4_640"
 $OUT = "G:\moto_temp\qnn_llm\gemma4_e2b\ctx_v69_640"
 $BE = "G:\moto_temp\qnn_llm\src\htp_backend_g4_640.json"
+if ($VtcmMb -ne 2) {
+    $extSrc = "G:\moto_temp\qnn_llm\src\htp_ext_g4_640.json"
+    $extTmp = "$W\htp_ext_g4_640_vtcm${VtcmMb}.json"
+    $beTmp = "$W\htp_backend_g4_640_vtcm${VtcmMb}.json"
+    (Get-Content $extSrc -Raw) -replace '"vtcm_mb":\s*2', "`"vtcm_mb`": $VtcmMb" | Set-Content $extTmp -Encoding UTF8
+    (Get-Content $BE -Raw) -replace 'htp_ext_g4_640\.json', ($extTmp -replace '\\', '\\\\') | Set-Content $beTmp -Encoding UTF8
+    $BE = $beTmp
+}
 $EXP = "G:\moto_temp\qnn_llm\src\export_gemma4_640.py"
 $UNIFY = "G:\moto_temp\qnn_llm\src\unify_g4_640.py"
 
