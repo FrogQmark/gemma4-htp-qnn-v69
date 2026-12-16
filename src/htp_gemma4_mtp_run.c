@@ -90,6 +90,7 @@ struct dma_buf_sync { uint64_t flags; };
 #define AR_PREFILL 32
 #define ARGMAX_CHUNKS 16
 #define ARGMAX_CHUNK_LEN 16384
+#define VOCAB_SIZE (ARGMAX_CHUNKS * ARGMAX_CHUNK_LEN)
 #define ALIGN4K(x) (((size_t)(x) + 4095ULL) & ~4095ULL)
 
 static int g_use_raw = 0;
@@ -641,15 +642,23 @@ static void copy_kv_range(uint8_t* ptr, const DmaLayout* L, int l_start, int l_e
     }
 }
 
+static int32_t* g_rev_map = NULL;
+static inline int32_t map_table_row(int32_t tid) {
+    if (!g_rev_map) return tid;
+    int32_t r = (tid >= 0 && tid < VOCAB_SIZE) ? g_rev_map[tid] : -1;
+    return r >= 0 ? r : 0;
+}
+
 static void prepare_token_inputs(
     int emb_fd, int ple_fd, const PleCpuModel* ple_cpu, int32_t tid,
     uint16_t* h0_dst, uint16_t* ple_s1a_dst, uint16_t* ple_s1b_dst, uint16_t* ple_s2_dst, uint16_t* ple_s3_dst,
     const ShardBundle* s1a, const ShardBundle* s1b, const ShardBundle* s2, const ShardBundle* s3
 ) {
+    int32_t row_id = map_table_row(tid);
     EmbRec emb_rec;
     PleLayerRec ple_recs[NUM_LAYERS];
-    pread(emb_fd, &emb_rec, sizeof(EmbRec), (long)tid * (long)sizeof(EmbRec));
-    pread(ple_fd, ple_recs, sizeof(ple_recs), (long)tid * (long)sizeof(ple_recs));
+    pread(emb_fd, &emb_rec, sizeof(EmbRec), (long)row_id * (long)sizeof(EmbRec));
+    pread(ple_fd, ple_recs, sizeof(ple_recs), (long)row_id * (long)sizeof(ple_recs));
 
     float emb_f[HIDDEN_SIZE];
     float max_e = 1e-6f;
@@ -734,8 +743,9 @@ static void compute_hnorm_to_mtp(
 }
 
 static void prepare_mtp_emb(int emb_fd, int32_t tid, uint16_t* dst, float dst_sc, int32_t dst_off) {
+    int32_t row_id = map_table_row(tid);
     EmbRec rec;
-    pread(emb_fd, &rec, sizeof(EmbRec), (long)tid * (long)sizeof(EmbRec));
+    pread(emb_fd, &rec, sizeof(EmbRec), (long)row_id * (long)sizeof(EmbRec));
     float sc = rec.scale;
     for (int j = 0; j < HIDDEN_SIZE; j++) {
         dst[j] = quant_u16(sc * (float)rec.q[j], dst_sc, dst_off);
@@ -797,8 +807,32 @@ int main(int argc, char** argv) {
     float* fn_w = (float*)read_file_alloc(p_fn, &fn_sz);
     if (!fn_w && mtp_k > 0) { fprintf(stderr, "Missing final_norm.bin\n"); return 1; }
 
-    int emb_fd = open(p_emb, O_RDONLY);
-    int ple_fd = open(p_ple, O_RDONLY);
+    int emb_fd = -1, ple_fd = -1;
+    if (use_pruned) {
+        snprintf(p_emb, sizeof(p_emb), use_in96k ? "%s/embed_int8_in96k.bin" : "%s/embed_int8_64k.bin", dir);
+        snprintf(p_ple, sizeof(p_ple), use_in96k ? "%s/ple_int8_in96k.bin" : "%s/ple_int8_64k.bin", dir);
+        emb_fd = open(p_emb, O_RDONLY);
+        ple_fd = open(p_ple, O_RDONLY);
+        if (emb_fd >= 0 && ple_fd >= 0) {
+            int n_pruned = n_chunks * ARGMAX_CHUNK_LEN;
+            g_rev_map = (int32_t*)malloc(VOCAB_SIZE * sizeof(int32_t));
+            for (int i = 0; i < VOCAB_SIZE; i++) g_rev_map[i] = -1;
+            for (int i = 0; i < n_pruned; i++) {
+                int32_t ot = vocab_map[i];
+                if (ot >= 0 && ot < VOCAB_SIZE) g_rev_map[ot] = i;
+            }
+        } else {
+            if (emb_fd >= 0) close(emb_fd);
+            if (ple_fd >= 0) close(ple_fd);
+            emb_fd = ple_fd = -1;
+        }
+    }
+    if (emb_fd < 0) {
+        snprintf(p_emb, sizeof(p_emb), "%s/embed_int8.bin", dir);
+        snprintf(p_ple, sizeof(p_ple), "%s/ple_int8.bin", dir);
+        emb_fd = open(p_emb, O_RDONLY);
+        ple_fd = open(p_ple, O_RDONLY);
+    }
     if (emb_fd < 0 || ple_fd < 0) { perror("open embed/ple"); return 1; }
 
     size_t pcpu_sz = 0;

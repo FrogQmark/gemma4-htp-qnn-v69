@@ -8,17 +8,17 @@ Designed as a clean, standalone on-device LLM backend (capable of backing custom
 
 ## Regional Packs (`ctx=640`, `--mtp 3 --mtp-margin 1.0`)
 
-| Pack | Vocab Size | JSON / Structured | Open-Ended (`sky`) | Notes |
-| --- | --- | --- | --- | --- |
-| `pt_en` | 65,536 (`4 × 16,384`) | 9.21–9.60 tok/s | 8.47 tok/s | Portuguese + English |
-| `in_en` | 98,304 (`6 × 16,384`) | 9.87 tok/s | 8.18 tok/s | All 34,209 Indian script tokens + ~64K English/ASCII (`hindi`: 6.72 tok/s) |
-| `global` | 262,144 (`16 × 16,384`) | 8.55–8.72 tok/s | 6.78–6.88 tok/s | Full unpruned Gemma 4 vocabulary (`hindi`: 5.47 tok/s) |
+| Pack | Vocab Size | Pack Size (Pruned) | JSON / Structured | Open-Ended (`sky`) | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `pt_en` | 65,536 (`4 × 16,384`) | ~1.90 GB (`1.77 GiB`) | 9.21–9.60 tok/s | 8.47 tok/s | Portuguese + English |
+| `in_en` | 98,304 (`6 × 16,384`) | ~2.28 GB (`2.12 GiB`) | 9.87 tok/s | 8.18 tok/s | All 34,209 Indian script tokens + ~64K English/ASCII (`hindi`: 6.72 tok/s) |
+| `global` | 262,144 (`16 × 16,384`) | ~4.18 GB (`3.89 GiB`) | 8.55–8.72 tok/s | 6.78–6.88 tok/s | Full unpruned Gemma 4 vocabulary (`hindi`: 5.47 tok/s) |
 
 ## Repository Layout
 
 - `src/export_gemma4_640.py`, `src/export_gemma4_mtp.py`, `src/export_gemma4_prune64k.py` — QNN graph export, MTP head, and regional vocab pruning
 - `src/compile_gemma4_640.ps1`, `src/htp_backend_*.json`, `src/htp_ext_*.json` — QNN HTP V69 context-binary compilation configs
-- `src/pack_g4_assets.py` — Packs `embed_int8.bin`, `ple_int8.bin`, `ple_cpu.bin`, and `g4_tok.bin` (`4TOK`)
+- `src/pack_g4_assets.py`, `src/prune_cpu_tables.py` — Packs `embed_int8.bin`, `ple_int8.bin`, `ple_cpu.bin`, `g4_tok.bin` (`4TOK`), and regional pruned CPU tables (`*_64k.bin`, `*_in96k.bin`)
 - `src/htp_gemma4_mtp_run.c` — Standalone Android CLI runner (`AR=4` verify + MTP drafting + `--vocab64k` / `--vocab-in96k`)
 - `chat_gemma4.py` — Interactive ADB chat wrapper (`--ctx640 --vocab {global,pt_en,in_en}`)
 
