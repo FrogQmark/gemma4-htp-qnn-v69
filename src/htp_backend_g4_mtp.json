@@ -1,0 +1,6 @@
+{
+  "backend_extensions": {
+    "shared_library_path": "QnnHtpNetRunExtensions.dll",
+    "config_file_path": "G:\\moto_temp\\qnn_llm\\src\\htp_ext_g4_mtp.json"
+  }
+}

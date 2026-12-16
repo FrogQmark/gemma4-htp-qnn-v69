@@ -1,0 +1,13 @@
+NOTICE
+
+1. Source Code & Gemma 4 Model Derivatives
+The original source code, export scripts, compilation configs, and C runtime in
+this repository are licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Gemma 4 model weights and Model Derivatives (including pre-compiled/quantized
+Gemma 4 E2B packs distributed in GitHub Releases) are also licensed by Google
+under the Apache License, Version 2.0.
+
+2. Qualcomm QNN / QAIRT SDK
+Qualcomm QNN / QAIRT headers, libraries, and Hexagon DSP skeletons are not
+distributed in this repository and remain subject to Qualcomm's SDK license.

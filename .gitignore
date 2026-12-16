@@ -1,0 +1,39 @@
+# Virtual environments & Python caches
+.venv/
+.venv310/
+__pycache__/
+*.pyc
+*.pyo
+
+# QNN SDKs, vendor libs, and scratch/backup directories
+qairt/
+qnn_251/
+vendor_qnn/
+backups/
+tmp/
+test_add/
+test_ck/
+test_mm/
+test_sp/
+
+# Model weights, serialized QNN context binaries, and archives
+gemma3_1b/
+gemma4_e2b/
+*.bin
+*.safetensors
+*.zip
+*.exe
+*.so
+*.o
+*.a
+*.dll
+
+# Compiled ELF binaries (no extension)
+qnn_probe
+qnn_run_bin
+htp_gemma3_run
+htp_gemma3_opt_run
+src/htp_gemma3_opt_run
+src/htp_gemma4_640_run
+src/htp_gemma4_mtp_run
+src/htp_gemma4_opt_run

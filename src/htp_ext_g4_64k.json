@@ -1,0 +1,22 @@
+{
+  "devices": [
+    {
+      "dsp_arch": "v69"
+    }
+  ],
+  "graphs": [
+    {
+      "graph_names": [
+        "shard4_64k",
+        "mtp_64k",
+        "shard4_in96k",
+        "mtp_in96k"
+      ],
+      "vtcm_mb": 2,
+      "O": 3
+    }
+  ],
+  "context": {
+    "weight_sharing_enabled": false
+  }
+}
